@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELO — Emergency Student Info</title>
+<style>
+  :root {
+    --bg: #000;
+    --glass: rgba(255,255,255,0.05);
+    --border: rgba(173, 216, 255, 0.25);
+    --accent: #6ec3ff;
+    --accent-deep: #00aaff;
+    --glow: rgba(110, 195, 255, 0.6);
+    --text: #ffffff;
+    --text-muted: #a0c8e0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'SF Pro Display', -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Background */
+  .velocity-lines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(110,195,255,0.04) 40px, rgba(110,195,255,0.04) 80px),
+      repeating-linear-gradient(-45deg, transparent, transparent 50px, rgba(0,170,255,0.03) 50px, rgba(0,170,255,0.03) 100px);
+    animation: flow 50s linear infinite;
+    opacity: 0.7;
+  }
+  @keyframes flow { 0% { background-position: 0 0, 0 0; } 100% { background-position: 200px 200px, -200px -200px; } }
+ 
+  @keyframes velocity-float {
+    0%   { transform: translate(0, 100vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.8; }
+    90%  { opacity: 0.6; }
+    100% { transform: translate(70vw, -120px) rotate(360deg); opacity: 0; }
+  }
+
+  /* LOGO + SCHOOL NAME */
+  .logo-container {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+  .logo {
+    font-size: 68px;
+    font-weight: 900;
+    letter-spacing: 20px;
+    background: linear-gradient(90deg, #ffffff, var(--accent), #88d3ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 50px rgba(110,195,255,0.7);
+    opacity: 0;
+    animation: logoEntry 2.6s cubic-bezier(0.22,1,0.36,1) forwards;
+  }
+  @keyframes logoEntry {
+    0%   { opacity: 0; transform: translateY(80px) scale(0.4); filter: blur(8px); letter-spacing: 50px; }
+    70%  { opacity: 1; transform: translateY(-12px) scale(1.06); filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 20px; }
+  }
+
+  .school-name {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    color: #88d3ff;
+    opacity: 0;
+    margin-top: 20px;
+    text-shadow: 0 0 30px rgba(110,195,255,0.5);
+    animation: schoolFadeIn 1.5s ease-out 2.8s forwards;
+  }
+  @keyframes schoolFadeIn {
+    to { opacity: 0.9; }
+  }
+
+  .center { max-width: 540px; width: 100%; text-align: center; z-index: 2; }
+  .card {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    border-radius: 32px;
+    border: 1px solid var(--border);
+    padding: 48px 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 50px rgba(110,195,255,0.15);
+  }
+
+  /* Document cards now clickable */
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .doc-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(110,195,255,0.25);
+    border-radius: 18px;
+    padding: 20px 12px;
+    text-align: center;
+    font-size: 13px;
+    transition: all 0.4s;
+    cursor: pointer;
+  }
+  .doc-card:hover {
+    background: rgba(110,195,255,0.22);
+    transform: translateY(-8px) scale(1.05);
+    box-shadow: 0 15px 30px rgba(0,170,255,0.3);
+  }
+  .doc-icon { font-size: 38px; margin-bottom: 10px; }
+
+  /* Rest of your styles (unchanged) */
+  .photo { width: 180px; height: 180px; border-radius: 32px; overflow: hidden; margin: 0 auto 32px; border: 4px solid var(--accent); box-shadow: 0 0 50px var(--glow); }
+  .photo img { width:100%; height:100%; object-fit: cover; }
+  .name { font-size: 40px; font-weight: 800; margin-bottom: 8px; text-shadow: 0 0 20px var(--glow); }
+  .tag { font-size: 17px; color: var(--text-muted); margin-bottom: 32px; }
+  .section { background: rgba(110,195,255,0.08); border: 1px solid rgba(110,195,255,0.2); border-radius: 22px; padding: 26px; margin: 22px 0; text-align: left; transition: all 0.4s; }
+  .section:hover { background: rgba(110,195,255,0.14); transform: translateY(-6px); box-shadow: 0 15px 30px rgba(0,170,255,0.2); }
+  .title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px; color: var(--accent); margin-bottom: 12px; }
+  input#pin { width: 280px; padding: 22px; margin: 32px auto; display: block; background: rgba(255,255,255,0.08); border: 2px solid rgba(110,195,255,0.3); border-radius: 24px; color: #fff; font-size: 36px; text-align: center; letter-spacing: 14px; transition: 0.4s; }
+  input#pin:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 50px var(--glow); }
+  .button { width: 100%; padding: 22px; margin-top: 28px; border: none; border-radius: 24px; font-weight: 700; font-size: 19px; cursor: pointer; background: linear-gradient(90deg, var(--accent), var(--accent-deep)); color: white; box-shadow: 0 12px 40px rgba(110,195,255,0.4); transition: all 0.4s; }
+  .button:hover { transform: translateY(-7px); box-shadow: 0 25px 60px rgba(110,195,255,0.6); }
+  .fade-up { opacity: 0; transform: translateY(40px); animation: fadeUp 0.9s ease forwards; }
+  @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+  .d1 { animation-delay: 0.4s; } .d2 { animation-delay: 0.6s; } .d3 { animation-delay: 0.8s; } .d4 { animation-delay: 1s; } .d5 { animation-delay: 1.2s; } .d6 { animation-delay: 1.4s; }
+  #err { color: #ff6b9d; margin-top: 16px; font-size: 16px; display: none; }
+</style>
+</head>
+<body>
+
+  <div class="velocity-lines"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="center">
+
+    <!-- LOGO + SCHOOL NAME -->
+    <div class="logo-container">
+      <h1 class="logo">VELO</h1>
+      <div class="school-name">SCHOOL NAME</div>
+    </div>
+
+    <!-- LOCK SCREEN -->
+    <div id="lock" class="card fade-up">
+      <h2 style="font-size:28px;margin-bottom:12px;">Emergency Access</h2>
+      <p style="color:var(--text-muted);margin-bottom:36px;font-size:18px;">Tap NFC Card or Enter Student ID</p>
+      <input id="pin" type="password" maxlength="4" placeholder="••••">
+      <div id="err">Incorrect ID — Try again</div>
+      <button id="unlock" class="button">Unlock Profile</button>
+    </div>
+
+    <!-- UNLOCKED PROFILE -->
+    <div id="details" class="card" style="display:none;">
+      <div class="photo fade-up d1">
+        <img src="https://i.ibb.co/JC27LPM/student.jpg" alt="Aarav Mehta">
+      </div>
+      <div class="name fade-up d1">Aarav Mehta</div>
+      <div class="tag fade-up d2">Grade 8 • ID: 0000</div>
+
+      <div class="section fade-up d2">
+        <div class="title">Emergency Contacts</div>
+        <div style="font-size:17px;line-height:1.9;">
+          Father: Rohan Mehta — +91 98765 43210<br>
+          Mother: Kavita Mehta — +91 98765 01234
+        </div>
+      </div>
+
+      <div class="section fade-up d3">
+        <div class="title">Home Address</div>
+        <div style="font-size:17px;">221B Residency Lane, Andheri West, Mumbai</div>
+      </div>
+
+      <div class="section fade-up d4">
+        <div class="title">Medical Information</div>
+        <div style="font-size:17px;">Allergies: Peanuts, Dust • Mild Asthma (Inhaler in bag)</div>
+      </div>
+
+      <div class="section fade-up d5">
+        <div class="title">Transport</div>
+        <div style="font-size:17px;">
+          Bus Route 14 • North-End<br>
+          Driver: Mahesh Patel — +91 98123 45678
+        </div>
+      </div>
+
+      <!-- DIGITAL DOCUMENTS (NOW CLICKABLE → Your Instagram) -->
+      <div class="section fade-up d6">
+        <div class="title">Digital Documents</div>
+        <div class="doc-grid">
+          <div class="doc-card" onclick="window.open('https://www.instagram.com/adi_astron','_blank')">
+            <div class="doc-icon">Birth Certificate</div>
+          </div>
+          <div class="doc-card" onclick="window.open('https://www.instagram.com/adi_astron','_blank')">
+            <div class="doc-icon">School Info</div>
+          </div>
+          <div class="doc-card" onclick="window.open('https://www.instagram.com/adi_astron','_blank')">
+            <div class="doc-icon">Medical Consent</div>
+          </div>
+          <div class="doc-card" onclick="window.open('https://www.instagram.com/adi_astron','_blank')">
+            <div class="doc-icon">Aadhar Card</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="button fade-up d6" onclick="callParent()">Call Parent Immediately</button>
+      <p style="margin-top:36px;opacity:0.7;font-size:14px;" class="fade-up d6">
+        VELO Emergency Portal • For lost & found use only created by AR
+      </p>
+    </div>
+  </div>
+
+<script>
+  // Particles
+  const particles = document.getElementById('particles');
+  for(let i = 0; i < 28; i++) {
+    let p = document.createElement('span');
+    p.style.left = Math.random() * 40 + 'vw';
+    p.style.animationDelay = Math.random() * 18 + 's';
+    p.style.animationDuration = 14 + Math.random() * 20 + 's';
+    particles.appendChild(p);
+  }
+
+  // Unlock
+  document.getElementById('unlock').addEventListener('click', () => {
+    if (document.getElementById('pin').value === '0000') {
+      document.getElementById('lock').style.display = 'none';
+      document.getElementById('details').style.display = 'block';
+    } else {
+      document.getElementById('err').style.display = 'block';
+      setTimeout(() => document.getElementById('err').style.display = 'none', 3000);
+    }
+  });
+
+  document.getElementById('pin').addEventListener('keyup', e => {
+    if(e.key === 'Enter') document.getElementById('unlock').click();
+  });
+
+  function callParent() {
+    window.location.href = "tel:+919876543210";
+  }
+</script>
+
+</body>
+</html>
